@@ -1,0 +1,127 @@
+@font-face{font-family:'Lato';font-weight:400;src:url(fonts/lato-400.woff2) format('woff2')}
+@font-face{font-family:'Lato';font-weight:700;src:url(fonts/lato-700.woff2) format('woff2')}
+:root{--blau:#0051A1;--gold:#BE9E53;--grau:#6b7280;--hell:#EAF1F9;--linie:#c9d6e6;--panel:440px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Lato,Arial,sans-serif;color:#1f2937;background:#f4f6f9}
+body{display:flex;flex-direction:column}
+
+/* Kopf mit Fragefeld */
+.kopf{background:#fff;border-bottom:1px solid var(--linie);padding:10px 16px;display:grid;
+  grid-template-columns:auto 1fr;gap:8px 18px;align-items:center}
+.marke{display:flex;flex-direction:column;line-height:1.2}
+.marke b{color:var(--blau);font-size:17px}
+.marke span{font-size:12px;color:var(--grau)}
+#frage{display:flex;gap:8px}
+#frageText{flex:1;font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid var(--blau);border-radius:8px;min-width:0}
+.knopf{font:inherit;font-weight:700;background:var(--gold);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;white-space:nowrap}
+.knopf.leise{background:#fff;color:var(--blau);border:1.5px solid var(--blau)}
+#wege{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+#wege button{font:inherit;font-size:13px;background:#fff;border:1px solid var(--linie);color:var(--blau);border-radius:16px;padding:4px 11px;cursor:pointer}
+#wege button b{display:inline-block;background:var(--blau);color:#fff;border-radius:4px;padding:0 5px;margin-right:5px;font-size:12px}
+#wege button.an{background:var(--blau);color:#fff;border-color:var(--blau)}
+#wege button.an b{background:#fff;color:var(--blau)}
+#wege button i{font-style:normal;color:var(--grau);font-size:11px;margin-left:4px}
+#wege button.an i{color:#dbe7f5}
+#vorschlaege{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#vorschlaege button{font:inherit;font-size:13px;background:var(--hell);border:1px solid var(--hell);color:#1f2937;border-radius:16px;padding:4px 11px;cursor:pointer;text-align:left}
+#vorschlaege button:hover{border-color:var(--blau)}
+#vorschlaege button.weitere{background:#fff;border-color:var(--linie);color:var(--blau);font-weight:700}
+#vorschlaege .rest{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+#vorschlaege .rest[hidden]{display:none}
+#antwort{grid-column:1/-1;font-size:14px;color:#374151}
+#antwort:empty{display:none}
+#antwort .wahl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#antwort .wahl .knopf{font-size:13px;padding:5px 11px;border-radius:16px}
+
+/* Bühne */
+.buehne{flex:1;display:flex;min-height:0;position:relative}
+#bildrahmen{flex:1;overflow:auto;padding:10px;min-width:0}
+#bild{display:block;width:100%;height:auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#bild .st,#bild .ak{cursor:pointer}
+#bild .st:hover .sr,#bild .ak:hover .kr{stroke-width:2.5}
+#bild .band,#bild .ak,#bild .pf{transition:opacity .45s}
+#bild.fokus .band:not(.an):not(.teil),#bild.fokus .ak:not(.an){opacity:.16}
+#bild.fokus .band.teil .st:not(.an){opacity:.25}
+#bild.fokus .band.teil .br{opacity:.4}
+#bild.kandidaten .band:not(.kand){opacity:.25}
+#bild .band.kand .br{stroke:var(--blau);stroke-width:2.5;stroke-dasharray:8 6}
+#bild .st.an .sr{stroke-width:3;filter:url(#leuchten)}
+#bild .st.jetzt .sr{fill:#fdf8ec;stroke:var(--gold);stroke-width:3.5}
+#bild .ak.an .kr{stroke-width:2.6;filter:url(#leuchten)}
+#bild .ak.an{opacity:1}
+
+/* Route wie eine Navigation */
+#route .linie{fill:none;stroke:var(--blau);stroke-width:4;stroke-linecap:round;opacity:.9}
+#route .halt{fill:#fff;stroke:var(--blau);stroke-width:3}
+#route .halt.da{fill:var(--blau)}
+#route .wagen{fill:var(--gold);stroke:#fff;stroke-width:2.5}
+#route .puls{fill:none;stroke:var(--gold);stroke-width:3;animation:puls 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes puls{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+
+/* Panel */
+#panel{width:var(--panel);flex:none;background:#fff;border-left:1px solid var(--linie);overflow:auto;padding:16px 18px 40px;position:relative}
+#panel[hidden]{display:none}
+.zu{position:absolute;top:8px;right:10px;font-size:26px;line-height:1;border:0;background:none;color:var(--grau);cursor:pointer}
+#inhalt h2{color:var(--blau);font-size:19px;margin:4px 30px 4px 0;line-height:1.25}
+#inhalt h2 .code{display:inline-block;background:var(--blau);color:#fff;border-radius:5px;padding:0 7px;margin-right:6px}
+#inhalt h3{font-size:14px;color:var(--blau);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+#inhalt p{margin:6px 0;line-height:1.45}
+.klein{font-size:12.5px;color:var(--grau)}
+.zusatz{font-size:12.5px;background:var(--hell);border-left:3px solid var(--blau);padding:6px 9px;margin:8px 0}
+details.schritt{border:1px solid var(--linie);border-radius:8px;margin:7px 0;background:#fff}
+details.schritt[open]{border-color:var(--blau);box-shadow:0 0 0 2px var(--hell)}
+details.schritt.jetzt{border-color:var(--gold);box-shadow:0 0 0 2px #f3ead6}
+details.schritt summary{cursor:pointer;padding:9px 11px;font-weight:700;list-style:none;display:flex;gap:8px;align-items:baseline}
+details.schritt summary::-webkit-details-marker{display:none}
+details.schritt summary .nr{color:var(--blau);min-width:28px}
+details.schritt summary .anz{margin-left:auto;font-weight:400;font-size:12px;color:var(--grau);white-space:nowrap}
+details.schritt .koerper{padding:0 11px 11px 47px}
+.frist{display:inline-block;border-left:3px solid var(--gold);padding-left:6px;color:#7a6431;font-weight:700;font-size:13px;margin:2px 0}
+.fund a{color:var(--blau);font-size:13px}
+.leute{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.leute button{font:inherit;font-size:12px;border:1px solid var(--linie);background:#fff;border-radius:12px;padding:2px 9px;color:#111827;cursor:pointer}
+.leute button:hover{border-color:var(--blau)}
+ul.news{list-style:none;padding:0;margin:4px 0}
+ul.news li{padding:6px 0;border-bottom:1px solid #eef1f5;font-size:13.5px;line-height:1.35}
+ul.news li a{color:#111827;text-decoration:none}
+ul.news li a:hover{color:var(--blau);text-decoration:underline}
+ul.news li small{display:block;color:var(--grau);font-size:11.5px;margin-top:2px}
+.filter{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.filter input,.filter select{font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--linie);border-radius:6px}
+.filter input{flex:1;min-width:140px}
+.mehr{margin-top:8px}
+
+/* Schmaler Schirm (iPad hochkant, Telefon): Bild rollt quer, Panel als Blatt von unten */
+@media (max-width:900px){
+  .kopf{grid-template-columns:1fr}
+  #frage{flex-wrap:nowrap}
+  #bildrahmen{padding:6px;-webkit-overflow-scrolling:touch}
+  #bild{width:1350px;max-width:none}
+  #panel{position:fixed;left:0;right:0;bottom:0;width:auto;height:58vh;border-left:0;border-top:2px solid var(--blau);
+    border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.18);z-index:10;padding-top:22px}
+  #panel::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c4c9d1}
+  #panel.gross{height:88vh}
+  details.schritt .koerper{padding-left:11px}
+  /* Platz unter dem Bild, damit der Weg über das Blatt gerollt werden kann */
+  body.panel-offen #bildrahmen{padding-bottom:60vh}
+}
+
+/* Aufnahmen: ohne Übergänge, Endstand sofort */
+body.standbild *{transition:none!important}
+
+/* Zahlen an den Stationen */
+#bild .marke text{font-size:9px;font-weight:700}
+#bild .marke.mvf rect{fill:#0051A1}
+#bild .marke.mvf text{fill:#fff}
+#bild .marke.rad rect{fill:#fff;stroke:#0051A1;stroke-width:1}
+#bild .marke.rad text{fill:#0051A1}
+.radar{background:var(--hell);border-radius:8px;padding:8px 10px;margin:8px 0}
+.radar ul.news li{font-size:13px}
+.kifassung{border-left:3px solid #0051A1;padding:4px 0 4px 10px;margin:8px 0}
+.kifassung p{margin:0 0 4px}
+.radar .hubs a{font-size:11px;margin-left:6px;white-space:nowrap}
+.hubliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0}
+.hubliste a{display:flex;flex-direction:column;border:1px solid var(--hell);border-radius:8px;padding:8px 10px;text-decoration:none;background:#fff}
+.hubliste a:hover{border-color:#0051A1}
+.hubliste b{color:#0051A1;font-size:14px}
+.hubliste span{font-size:12px;color:var(--grau)}
