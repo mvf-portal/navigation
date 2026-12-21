@@ -2,16 +2,12 @@
    Daten: window.WEGE aus interaktiv-daten.js (gebaut von werkzeuge/schaubild_interaktiv.py). */
 (function () {
   'use strict';
-  const W = window.WEGE;
+  // Gemeinsame Bausteine (Radar, Hubs, Beitragsliste, Fragen) aus gemeinsam.js
+  const { W, esc, fmt, erkenne, radarBlock, hubBlock, fusszeile, kiSatz, liste, strang, beitraege, RADAR } = window.MVF;
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const fmt = n => n.toLocaleString('de-DE');
-  const datumDe = d => d.split('-').reverse().join('.');
   const NS = 'http://www.w3.org/2000/svg';
   const bild = $('#bild'), route = $('#route');
-  const strang = {}; W.straenge.forEach(s => { strang[s.code] = s; });
-  const beitraege = W.beitraege.map(b => ({ d: b[0], abs: b[1], t: b[2], l: b[3], a: b[4], s: b[5] }));
   const SCHRITT_MS = 480;
   let uhr = [], aktuell = { code: null, n: null, akteur: null };
 
@@ -32,7 +28,7 @@
     // Beide Zahlen oben rechts, R steht für das Innovationsfonds-Radar (Legende unten im Bild)
     const b1 = marke(String(x.b.length), sx + sw - 5, 'mvf', `${x.b.length} MVF-Beiträge zu diesem Schritt`, sy + 4);
     // R: Innovationsfonds-Radar, Z: Zulassungsradar der Knowledge-Hubs, N: AMNOG-Radar (Nutzenbewertung)
-    if (x.radar) marke((x.radar.art || 'R') + ' ' + x.radar.zahl, sx + sw - 8 - b1, 'rad', `${{Z: 'Zulassungsradar', N: 'AMNOG-Radar'}[x.radar.art] || 'Innovationsfonds-Radar'}, ${x.radar.titel}: ${x.radar.zahl}`, sy + 4);
+    if (x.radar) marke((x.radar.art || 'R') + ' ' + x.radar.zahl, sx + sw - 8 - b1, 'rad', `${RADAR[x.radar.art || 'R'].name}, ${x.radar.titel}: ${x.radar.zahl}`, sy + 4);
   }));
 
   // Leuchtfilter einmal anlegen
@@ -40,22 +36,7 @@
     '<feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#0051A1" flood-opacity=".55"/></filter></defs>');
 
   // ---------- Fragen ohne KI: Schlagwörter je Strang, Akteursnamen
-  const falten = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
-  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  function erkenne(frage) {
-    const f = ' ' + falten(frage) + ' ';
-    const treffer = [];
-    for (const [code, woerter] of Object.entries(W.fragen)) {
-      const hits = woerter.filter(w => new RegExp('[^a-z0-9]' + reEsc(falten(w))).test(f));
-      if (hits.length) treffer.push({ code, hits, zahl: hits.length });
-    }
-    treffer.sort((a, b) => b.zahl - a.zahl);
-    const akteure = Object.entries(W.akteure).filter(([, a]) => {
-      const namen = [a.name, a.kurz].filter(x => x.length >= 3).map(falten);
-      return namen.some(n => new RegExp('[^a-z0-9]' + reEsc(n) + '[^a-z0-9]').test(f));
-    }).map(([id]) => id);
-    return { treffer, akteure };
-  }
+  // ---------- Fragen ohne KI: erkenne() aus gemeinsam.js
   function frage(text, wahlCode) {
     const { treffer, akteure } = erkenne(text);
     const antwort = $('#antwort');
@@ -192,23 +173,6 @@
   function zumSchritt(s, x) {
     return x.b.map(([i, p]) => Object.assign({ p }, beitraege[i]));
   }
-  function radarBlock(r) {
-    if (!r) return '';
-    let h = `<div class="radar"><b>${esc(r.titel)}: ${fmt(r.zahl)}</b>`;
-    if (r.aufteilung) h += '<div class="klein">' + r.aufteilung.map(([k, n]) => `${esc(k)}: ${fmt(n)}`).join(' · ') + '</div>';
-    const hubs = e => e.h && e.h.length ? ' <span class="hubs">' + e.h.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">Hub ${esc(n)}</a>`).join(' ') + '</span>' : '';
-    h += '<ul class="news">' + r.eintraege.map(e => `<li><a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a>${e.d ? `<small>${esc(e.d)}</small>` : ''}${hubs(e)}</li>`).join('') + '</ul>';
-    if (r.zahl > r.eintraege.length) h += `<div class="klein">Die ${r.eintraege.length} jüngsten von ${fmt(r.zahl)}.</div>`;
-    if (r.art === 'N') return h + (r.hinweis ? `<div class="klein">${esc(r.hinweis)}</div>` : '') + `<div class="klein">Aus dem AMNOG-Radar (G-BA, GKV-Spitzenverband), Stand ${esc(W.amnog_stand)}. <a href="https://amnog.m-vf.de/" target="_blank" rel="noopener">AMNOG-Radar öffnen</a></div></div>`;
-    if (r.art === 'Z') return h + `<div class="klein">Aus dem Zulassungsradar der Knowledge-Hubs (EMA, BfArM), Stand ${esc(W.zul_stand)}. <a href="https://wissen.m-vf.de/zulassungen.html" target="_blank" rel="noopener">Zulassungsradar öffnen</a></div></div>`;
-    return h + `<div class="klein">Aus dem Innovationsfonds-Radar, Stand ${esc(W.radar_stand)}. <a href="https://innofonds.m-vf.de/" target="_blank" rel="noopener">Radar öffnen</a></div></div>`;
-  }
-  // Knowledge-Hubs zum Weg: Studienzahl je Hub, bei AMNOG und DiGA dazu die Einträge im Zulassungsradar
-  function hubBlock(s) {
-    if (!s.hubs || !s.hubs.length) return '';
-    return '<h3>Studien in den Knowledge-Hubs</h3><div class="hubliste">' + s.hubs.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.name)}</b><span>${fmt(x.n)} Studien${x.z ? `, ${fmt(x.z)} im Zulassungsradar` : ''}</span></a>`).join('') +
-      `</div><p class="klein">Ausgewählte Studien mit deutscher Zusammenfassung aus den Knowledge-Hubs von MVF, Stand ${esc(W.hub_stand)}.${s.hubs.some(x => x.z) ? ' Die Hubs folgen aus den Arzneimitteln und DiGA im Zulassungsradar.' : ''}</p>`;
-  }
   function leute(liste) {
     return '<div class="leute">' + liste.map(a => `<button data-akteur="${a}" title="${esc(W.akteure[a].name)}">${esc(W.akteure[a].kurz)}</button>`).join('') + '</div>';
   }
@@ -218,10 +182,8 @@
     const fristen = s.schritte.filter(x => x.frist).length;
     let h = `<h2><span class="code">${code}</span>${esc(s.titel)}</h2>
       <p class="klein">${s.schritte.length} Schritte nach dem Gesetzeswortlaut, ${fristen} davon mit Frist. ${fmt(alle.length)} MVF-Beiträge nennen diesen Weg.</p>`;
-    if (s.zusatz) h += `<div class="zusatz">Dieser Strang ist zusätzlich aufgenommen und steht nur in der interaktiven Fassung, nicht im Druckbild.</div>`;
-    if (code === 'I') h += `<p class="klein"><a href="https://innofonds.m-vf.de/" target="_blank" rel="noopener">Innovationsfonds-Radar öffnen</a></p>`;
-    if (s.schritte.some(x => x.radar && x.radar.art === 'N')) h += `<p class="klein"><a href="https://amnog.m-vf.de/" target="_blank" rel="noopener">AMNOG-Radar öffnen</a></p>`;
-    if (s.schritte.some(x => x.radar && x.radar.art === 'Z')) h += `<p class="klein"><a href="https://wissen.m-vf.de/zulassungen.html" target="_blank" rel="noopener">Zulassungsradar öffnen</a></p>`;
+    h += `<p class="klein"><a href="${window.MVF.wegSeite(code)}">Eigene Seite zu diesem Weg</a>` +
+      (s.angebote || []).map(a => ` · <a href="${RADAR[a.art].url}" target="_blank" rel="noopener">${RADAR[a.art].name} öffnen</a>`).join('') + '</p>';
     h += '<h3>Der Weg Schritt für Schritt</h3>';
     s.schritte.forEach(x => {
       const news = zumSchritt(s, x);
@@ -232,7 +194,7 @@
           <p>${esc(x.text)}</p>
           <p class="fund">${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.fundstelle)}</a>` : esc(x.fundstelle)}</p>
           ${leute(x.knoten)}
-          ${x.kurz_ki ? `<div class="kifassung"><p>${esc(x.kurz_ki)}</p><div class="klein">Was MVF dazu berichtet hat. Zusammenfassung mit KI aus den passendsten Beiträgen, Stand ${datumDe(W.ki_stand)}.</div></div>` : ''}
+          ${x.kurz_ki ? `<div class="kifassung"><p>${esc(x.kurz_ki)}</p><div class="klein">${kiSatz()}</div></div>` : ''}
           ${radarBlock(x.radar)}
           <div data-liste="schritt-${x.n}"></div>
         </div></details>`;
@@ -265,39 +227,8 @@
     oeffne(h);
     liste($('[data-liste="akteur"]'), news, 30);
   }
-  function fusszeile() {
-    return `<p class="klein" style="margin-top:22px">${W.ki_stand ? `Beiträge je Schritt zugeordnet von Claude Haiku 5.5, Stand ${datumDe(W.ki_stand)}. ` : ''}Zuordnung zu Wegen und Beteiligten über Namen und Kürzel, Stand ${W.zuordnung.split('-').reverse().join('.')}, ${fmt(W.gesamt)} Beiträge geprüft. Gesetzeswortlaut geprüft am ${W.stand}. Prototyp, nur lokal. © Monitor Versorgungsforschung</p>`;
-  }
-
-  // Beitragsliste: nach Datum sortiert, filterbar nach Wort, Jahr und Art
-  function liste(ziel, eintraege, schritt, knapp, passend) {
-    // passend: nach Punkten, bei Gleichstand neueste zuerst. Sonst nur nach Datum
-    eintraege = eintraege.slice().sort((a, b) => (passend ? b.p - a.p : 0) || b.d.localeCompare(a.d));
-    if (!eintraege.length) { ziel.innerHTML = '<p class="klein">Keine Beiträge zugeordnet.</p>'; return; }
-    const jahre = [...new Set(eintraege.map(b => b.d.slice(0, 4)))].sort().reverse();
-    ziel.innerHTML = (knapp ? '' : `<div class="filter">
-        <input type="search" placeholder="in Titeln suchen" data-f="q">
-        <select data-f="jahr"><option value="">alle Jahre</option>${jahre.map(j => `<option>${j}</option>`).join('')}</select>
-        <select data-f="art"><option value="">News und Abstracts</option><option value="0">nur News</option><option value="1">nur Abstracts</option></select>
-      </div>`) + '<div class="klein" data-zahl></div><ul class="news"></ul><button class="knopf leise mehr" hidden>weitere anzeigen</button>';
-    const ul = ziel.querySelector('ul'), mehr = ziel.querySelector('.mehr'), zahl = ziel.querySelector('[data-zahl]');
-    let sicht = [], n = schritt;
-    const zeile = b => `<li><a href="${esc(b.l)}" target="_blank" rel="noopener">${esc(b.t)}</a><small>${datumDe(b.d)} · ${b.abs ? 'Abstract' : 'News'}</small></li>`;
-    const malen = () => { ul.innerHTML = sicht.slice(0, n).map(zeile).join(''); mehr.hidden = n >= sicht.length; zahl.textContent = `${fmt(sicht.length)} Beiträge, ${passend ? 'passendste zuerst' : 'neueste zuerst'}`; };
-    const filtern = () => {
-      const q = falten((ziel.querySelector('[data-f="q"]') || {}).value || '');
-      const j = (ziel.querySelector('[data-f="jahr"]') || {}).value || '';
-      const art = (ziel.querySelector('[data-f="art"]') || {}).value || '';
-      sicht = eintraege.filter(b => (!q || falten(b.t).includes(q)) && (!j || b.d.startsWith(j)) && (art === '' || String(b.abs) === art));
-      n = schritt; malen();
-    };
-    ziel.querySelectorAll('[data-f]').forEach(e => e.addEventListener('input', filtern));
-    mehr.onclick = () => { n += 30; malen(); };
-    filtern();
-  }
-
   // ---------- Bedienung
-  $('#wege').innerHTML = W.straenge.map(s => `<button data-s="${s.code}"><b>${s.code}</b>${esc(s.titel.replace(/ \(zusätzlich, nur interaktiv\)/, ''))}${s.zusatz ? '<i>zusätzlich</i>' : ''}</button>`).join('');
+  $('#wege').innerHTML = W.straenge.map(s => `<button data-s="${s.code}"><b>${s.code}</b>${esc(s.titel)}</button>`).join('');
   $('#wege').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('#antwort').innerHTML = ''; zeigeWeg(b.dataset.s, null, true); } });
   // Vorgegebene Fragen: Knöpfe unter dem Feld, der Rest hinter „weitere Fragen“, alle als Vorschlag beim Tippen
   const vs = W.vorschlaege || [];
